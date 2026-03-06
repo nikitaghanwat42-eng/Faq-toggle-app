@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAQ Toggle App</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+    }
+
+    body {
+        background: #f4f6f9;
+        padding: 20px;
+    }
+
+    .container {
+        max-width: 800px;
+        margin: auto;
+    }
+
+    h1 {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .controls {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    button {
+        padding: 8px 15px;
+        margin: 5px;
+        border: none;
+        cursor: pointer;
+        border-radius: 5px;
+        background: #007bff;
+        color: white;
+        transition: 0.3s;
+    }
+
+    button:hover {
+        background: #0056b3;
+    }
+
+    .faq-item {
+        background: white;
+        margin-bottom: 10px;
+        border-radius: 5px;
+        overflow: hidden;
+        border: 1px solid #ddd;
+        transition: 0.3s;
+    }
+
+    .faq-question {
+        padding: 15px;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-weight: normal;
+        transition: 0.3s;
+    }
+
+    .faq-question:hover {
+        background: #f0f0f0;
+    }
+
+    .faq-question.active {
+        font-weight: bold;
+        color: #007bff;
+    }
+
+    .faq-icon {
+        font-size: 20px;
+        transition: 0.3s;
+    }
+
+    .faq-answer {
+        max-height: 0;
+        overflow: hidden;
+        padding: 0 15px;
+        background: #fafafa;
+        transition: max-height 0.4s ease, padding 0.3s ease;
+    }
+
+    .faq-answer.open {
+        padding: 15px;
+    }
+
+    @media (max-width: 600px) {
+        .faq-question {
+            font-size: 14px;
+        }
+        .faq-answer {
+            font-size: 14px;
+        }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>FAQ Toggle App</h1>
+
+    <div class="controls">
+        <button id="expandAll">Expand All</button>
+        <button id="collapseAll">Collapse All</button>
+    </div>
+
+    <div id="faqContainer">
+
+        <div class="faq-item">
+            <div class="faq-question">
+                What is JavaScript?
+                <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+                JavaScript is a scripting language used to create dynamic and interactive web pages.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">
+                What is DOM?
+                <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+                DOM stands for Document Object Model. It allows JavaScript to access and manipulate HTML elements.
+            </div>
+        </div>
+
+        <div class="faq-item">
+            <div class="faq-question">
+                What is Single Toggle Mode?
+                <span class="faq-icon">+</span>
+            </div>
+            <div class="faq-answer">
+                Single toggle mode ensures only one FAQ answer is open at a time.
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const singleToggleMode = true; // Enable / Disable single active toggle mode
+    const faqContainer = document.querySelector("#faqContainer");
+
+    if (!faqContainer) {
+        console.warn("FAQ container not found.");
+        return;
+    }
+
+    const faqItems = document.querySelectorAll(".faq-item");
+
+    if (!faqItems.length) {
+        console.warn("No FAQ items found.");
+        return;
+    }
+
+    let isAnimating = false;
+
+    function closeAll() {
+        faqItems.forEach(item => {
+            const answer = item.querySelector(".faq-answer");
+            const question = item.querySelector(".faq-question");
+            const icon = item.querySelector(".faq-icon");
+
+            if (answer && question && icon) {
+                answer.style.maxHeight = null;
+                answer.classList.remove("open");
+                question.classList.remove("active");
+                icon.textContent = "+";
+            }
+        });
+    }
+
+    function toggleItem(item) {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        const answer = item.querySelector(".faq-answer");
+        const question = item.querySelector(".faq-question");
+        const icon = item.querySelector(".faq-icon");
+
+        if (!answer || !question || !icon) {
+            console.warn("Missing FAQ elements.");
+            isAnimating = false;
+            return;
+        }
+
+        const isOpen = answer.classList.contains("open");
+
+        if (singleToggleMode && !isOpen) {
+            closeAll();
+        }
+
+        if (isOpen) {
+            answer.style.maxHeight = null;
+            answer.classList.remove("open");
+            question.classList.remove("active");
+            icon.textContent = "+";
+        } else {
+            answer.classList.add("open");
+            answer.style.maxHeight = answer.scrollHeight + "px";
+            question.classList.add("active");
+            icon.textContent = "−";
+        }
+
+        setTimeout(() => {
+            isAnimating = false;
+        }, 400);
+    }
+
+    faqItems.forEach(item => {
+        const question = item.querySelector(".faq-question");
+        if (question) {
+            question.addEventListener("click", () => toggleItem(item));
+        }
+    });
+
+    const expandBtn = document.querySelector("#expandAll");
+    const collapseBtn = document.querySelector("#collapseAll");
+
+    if (expandBtn) {
+        expandBtn.addEventListener("click", () => {
+            if (isAnimating) return;
+            faqItems.forEach(item => {
+                const answer = item.querySelector(".faq-answer");
+                const question = item.querySelector(".faq-question");
+                const icon = item.querySelector(".faq-icon");
+
+                if (answer && question && icon) {
+                    answer.classList.add("open");
+                    answer.style.maxHeight = answer.scrollHeight + "px";
+                    question.classList.add("active");
+                    icon.textContent = "−";
+                }
+            });
+        });
+    }
+
+    if (collapseBtn) {
+        collapseBtn.addEventListener("click", closeAll);
+    }
+
+})();
+</script>
+
+</body>
+</html>
